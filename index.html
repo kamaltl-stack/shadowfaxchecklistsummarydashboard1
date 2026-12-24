@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shadowfax Checklist Summary Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#eef2f8;
+ font-family:Arial,sans-serif;
+ color:#24334a;
+}
+:root{
+ --primary:#243b64;
+ --secondary:#426a9e;
+ --light:#e8effa;
+ --accent:#e99a32;
+}
+header{
+ background:white;
+ border-top:5px solid var(--primary);
+ padding:14px 20px;
+ box-shadow:0 3px 12px #00000012;
+}
+.header-content{
+ display:flex;
+ align-items:center;
+ gap:16px;
+}
+.logo-area{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ min-width:235px;
+}
+.logo-area img{
+ width:48px;height:48px;object-fit:contain;
+}
+.logo-name{
+ color:var(--primary);
+ font-size:29px;font-weight:800;
+}
+.divider{
+ width:2px;height:48px;background:#243b64;
+}
+.heading{
+ flex:1;
+ background:linear-gradient(100deg,#243b64,#426a9e);
+ color:white;
+ padding:13px;
+ border-radius:14px;
+ text-align:center;
+ font-size:clamp(17px,2.5vw,28px);
+ font-weight:bold;
+}
+.chart{
+ color:#426a9e;font-size:35px;font-weight:bold;
+}
+.container{
+ max-width:1250px;
+ margin:25px auto;padding:15px;
+}
+.card{
+ background:white;
+ padding:22px;
+ border-radius:13px;
+ margin-bottom:20px;
+ box-shadow:0 3px 15px #0000000c;
+}
+h2{color:var(--primary);margin-top:0}
+.upload{
+ border:2px dashed #8ba4c6;
+ background:#f5f8fd;
+ padding:25px;
+ text-align:center;
+ border-radius:12px;
+}
+textarea{
+ width:100%;height:180px;
+ padding:14px;border:1px solid #c5d0df;
+ border-radius:9px;font-size:14px;
+ margin-top:10px;
+ font-family:Arial;
+}
+button{
+ padding:13px 22px;
+ border:0;border-radius:8px;
+ cursor:pointer;font-weight:bold;
+ margin:8px 5px 0 0;
+}
+.generate{background:#243b64;color:white}
+.reset{background:#e5eaf1;color:#243b64}
+.copy{background:#e99a32;color:white}
+button:hover{opacity:.88}
+.status-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:12px;
+}
+.stat{padding:18px;border-radius:10px}
+.stat small{display:block;font-weight:bold;margin-bottom:9px}
+.stat strong{font-size:25px;word-break:break-word}
+.blue{background:#e4edfc;color:#245ba0}
+.green{background:#e2f5e9;color:#187443}
+.red{background:#fce8e8;color:#b52d37}
+.grey{background:#eceff3;color:#596579}
+.section-title{
+ background:#e8effa;
+ color:#243b64;
+ border-left:5px solid #e99a32;
+ border-radius:6px;
+ padding:13px;
+ margin-top:22px;
+ font-size:18px;
+ font-weight:bold;
+}
+.table-wrap{overflow-x:auto;margin-top:12px}
+table{
+ border-collapse:collapse;
+ width:100%;font-size:13px;
+ min-width:450px;
+}
+th{
+ background:#243b64;
+ color:white;
+ padding:12px;
+}
+td{
+ border:1px solid #dce3ec;
+ padding:11px;
+ text-align:center;
+}
+td:first-child{text-align:left;font-weight:600}
+tr:nth-child(even){background:#f6f8fc}
+td.yes{background:#e2f5e9!important;color:#187443;font-weight:bold}
+td.no{background:#fce8e8!important;color:#b52d37;font-weight:bold}
+td.na{background:#eceff3!important;color:#596579;font-weight:bold}
+.email{
+ background:white;
+ border:1px solid #dce3eb;
+ padding:23px;
+ border-radius:10px;
+}
+.email-head{
+ background:#243b64;
+ color:white;
+ padding:22px;
+ border-radius:8px;
+}
+.email-head h2{color:white;margin:0}
+.email-head p{color:#dce7f8;margin-bottom:0}
+.email h3{color:#243b64}
+.signature{margin-top:28px;line-height:1.7}
+footer{text-align:center;color:#8290a0;padding:20px}
+@media(max-width:650px){
+ .header-content{flex-wrap:wrap}
+ .logo-area{min-width:auto}
+ .logo-name{font-size:23px}
+ .divider{display:none}
+ .heading{min-width:75%;font-size:17px}
+ .chart{font-size:27px}
+ .card{padding:14px}
+ .container{padding:9px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="header-content">
+  <div class="logo-area">
+   <img src="logo.png" alt="Shadowfax Logo"
+    onerror="this.style.display='none'">
+   <span class="logo-name">shadowfax</span>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="heading">
+   ✔ Checklist Summary Dashboard
+  </div>
+
+  <div class="chart">▂▅▇█</div>
+ </div>
+</header>
+
+<div class="container">
+
+<div class="card">
+ <h2>Upload Checklist Data</h2>
+
+ <div class="upload">
+  <h3>Select CSV / Excel File</h3>
+  <p>Upload your DC checklist file</p>
+  <input type="file" id="fileInput"
+   accept=".csv,.xlsx,.xls">
+  <p id="fileName">No file selected</p>
+ </div>
+
+ <h2 style="margin-top:25px">Or Paste Excel Data</h2>
+ <p>Copy complete Excel table and paste below.</p>
+
+ <textarea id="pasteData"
+ placeholder="Paste your Excel data here using Ctrl + V..."></textarea>
+
+ <button class="generate" onclick="generateReport()">
+ GENERATE REPORT
+ </button>
+
+ <button class="reset" onclick="resetAll()">
+ RESET
+ </button>
+</div>
+
+<div id="dashboard" style="display:none">
+
+ <div class="card">
+  <h2>DC Performance Summary</h2>
+
+  <div class="status-grid">
+   <div class="stat blue">
+    <small>DC NAME</small>
+    <strong id="dc">-</strong>
+   </div>
+
+   <div class="stat blue">
+    <small>REPORT DATE</small>
+    <strong id="date">-</strong>
+   </div>
+
+   <div class="stat green">
+    <small>YES POINTS</small>
+    <strong id="yes">0</strong>
+   </div>
+
+   <div class="stat red">
+    <small>NO POINTS</small>
+    <strong id="no">0</strong>
+   </div>
+
+   <div class="stat grey">
+    <small>NA POINTS</small>
+    <strong id="na">0</strong>
+   </div>
+
+   <div class="stat blue">
+    <small>AVERAGE SCORE</small>
+    <strong id="avg">0%</strong>
+   </div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>Email Report Preview</h2>
+
+  <div class="email" id="emailReport">
+
+   <div class="email-head">
+    <h2>SHADOWFAX · PROCESS EXCELLENCE</h2>
+    <p>Daily Checklist Performance Report</p>
+   </div>
+
+   <h3>Checklist Summary Dashboard</h3>
+
+   <p id="mailDate"></p>
+   <p id="mailDC"></p>
+
+   <p>Hi Team,</p>
+
+   <p id="intro"></p>
+
+   <div id="mailSummary"></div>
+
+   <div id="mailTables"></div>
+
+   <div class="signature">
+    Regards,<br>
+    <b>Kamal</b><br>
+    L&amp;D Team
+   </div>
+
+  </div>
+
+  <button class="copy" onclick="copyEmail()">
+   COPY EMAIL
+  </button>
+ </div>
+
+</div>
+</div>
+
+<footer>SHADOWFAX · Made by Kamal</footer>
+
+<script>
+let sourceRows=[];
+
+const clean=v=>String(v??"").trim();
+
+function parseText(text){
+ return text.trim().split(/\r?\n/).map(line=>{
+  if(line.includes("\t"))return line.split("\t").map(clean);
+  return line.split(",").map(clean);
+ });
+}
+
+document.getElementById("fileInput")
+.addEventListener("change",async function(e){
+
+ const file=e.target.files[0];
+ if(!file)return;
+
+ document.getElementById("fileName").textContent=file.name;
+
+ try{
+  const buffer=await file.arrayBuffer();
+  const wb=XLSX.read(buffer,{type:"array"});
+  const sheet=wb.Sheets[wb.SheetNames[0]];
+
+  sourceRows=XLSX.utils.sheet_to_json(sheet,{
+   header:1,defval:"",raw:false
+  }).map(r=>r.map(clean));
+
+  document.getElementById("pasteData").value="";
+
+  alert("File uploaded successfully. Click Generate Report.");
+
+ }catch(err){
+  alert("File reading error. Please check your file.");
+ }
+});
+
+function escapeHTML(v){
+ return String(v).replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+function statusClass(v){
+ let s=clean(v).toLowerCase();
+ if(s==="yes")return "yes";
+ if(s==="no")return "no";
+ if(s==="na")return "na";
+ return "";
+}
+
+function generateReport(){
+
+ let pasted=document.getElementById("pasteData").value.trim();
+
+ let rows=pasted?parseText(pasted):sourceRows;
+
+ rows=rows.filter(r=>r.some(v=>clean(v)!==""));
+
+ if(!rows.length){
+  alert("Please upload a file or paste data first.");
+  return;
+ }
+
+ // Read DC and date
+ let date=clean(rows[0][0])||"Not Available";
+ let dc=clean(rows[0][1])||"Not Available";
+
+ let yes=0,no=0,na=0;
+ let sections=[];
+ let current=null;
+ let scoreRow=null;
+ let average="Not Available";
+
+ rows.forEach(r=>{
+  if(clean(r[0]).toLowerCase()==="average %"){
+   average=clean(r[1])||"Not Available";
+  }
+ });
+
+ rows.forEach((r,index)=>{
+
+  let name=clean(r[0]);
+  let vals=r.slice(1,4).map(clean);
+  let lower=name.toLowerCase();
+
+  if(!name)return;
+
+  if(lower==="average %" || lower==="score"){
+   if(lower==="score")scoreRow=r;
+   return;
+  }
+
+  // Checklist heading with column labels
+  if(lower.includes("checklist") ||
+     (vals.every(v=>!v) && index!==0)){
+
+   current={name:name,items:[]};
+   sections.push(current);
+   return;
+  }
+
+  // Skip column heading row
+  if(vals.length>=3 &&
+     vals[0].toLowerCase()==="a" &&
+     vals[1].toLowerCase()==="b"){
+   return;
+  }
+
+  if(index===0)return;
+
+  if(!current){
+   current={name:"Checklist",items:[]};
+   sections.push(current);
+  }
+
+  current.items.push({name,vals});
+
+  vals.forEach(v=>{
+   let s=v.toLowerCase();
+   if(s==="yes")yes++;
+   if(s==="no")no++;
+   if(s==="na")na++;
+  });
+
+ });
+
+ if(average==="Not Available"){
+  let total=yes+no;
+  average=total?(yes/total*100).toFixed(2)+"%":"0.00%";
+ }
+
+ // Dashboard data
+ document.getElementById("dc").textContent=dc;
+ document.getElementById("date").textContent=date;
+ document.getElementById("yes").textContent=yes;
+ document.getElementById("no").textContent=no;
+ document.getElementById("na").textContent=na;
+ document.getElementById("avg").textContent=average;
+
+ document.getElementById("mailDate").textContent=
+  "Reporting Date: "+date;
+
+ document.getElementById("mailDC").textContent=
+  "DC Name: "+dc;
+
+ document.getElementById("intro").textContent=
+  "Please find below the complete daily checklist performance report for "+dc+".";
+
+ // Summary table
+ let summary=`
+ <h3>Performance Summary</h3>
+ <div class="table-wrap">
+ <table>
+ <tr><th>Particulars</th><th>Performance</th></tr>
+ <tr><td>Average Score</td><td>${escapeHTML(average)}</td></tr>
+ <tr><td>YES Points</td><td class="yes">${yes}</td></tr>
+ <tr><td>NO Points</td><td class="no">${no}</td></tr>
+ <tr><td>NA Points</td><td class="na">${na}</td></tr>
+ </table>
+ </div>`;
+
+ document.getElementById("mailSummary").innerHTML=summary;
+
+ // Separate checklist tables
+ let output="";
+
+ sections.forEach(section=>{
+
+  output+=`<div class="section-title">${escapeHTML(section.name)}</div>`;
+
+  output+=`
+  <div class="table-wrap">
+  <table>
+  <tr>
+   <th>Checklist Item</th>
+   <th>A</th>
+   <th>B</th>
+   <th>C</th>
+  </tr>`;
+
+  section.items.forEach(item=>{
+   output+="<tr><td>"+escapeHTML(item.name)+"</td>";
+
+   for(let i=0;i<3;i++){
+    let v=item.vals[i]||"";
+    output+=`<td class="${statusClass(v)}">${escapeHTML(v)}</td>`;
+   }
+
+   output+="</tr>";
+  });
+
+  output+="</table></div>";
+ });
+
+ // A/B/C score
+ if(scoreRow){
+  output+=`
+  <div class="section-title">DEPARTMENT-WISE SCORE</div>
+  <div class="table-wrap">
+  <table>
+  <tr>
+   <th>Score</th><th>A</th><th>B</th><th>C</th>
+  </tr>
+  <tr>`;
+
+  scoreRow.slice(0,4).forEach(v=>{
+   output+="<td>"+escapeHTML(v)+"</td>";
+  });
+
+  output+="</tr></table></div>";
+ }
+
+ document.getElementById("mailTables").innerHTML=output;
+
+ document.getElementById("dashboard").style.display="block";
+
+ document.getElementById("dashboard")
+ .scrollIntoView({behavior:"smooth"});
+}
+
+async function copyEmail(){
+
+ let report=document.getElementById("emailReport");
+
+ try{
+  let blob=new Blob([report.innerHTML],{
+   type:"text/html"
+  });
+
+  let item=new ClipboardItem({
+   "text/html":blob
+  });
+
+  await navigator.clipboard.write([item]);
+
+  alert("Email copied! Paste into Outlook or Gmail.");
+
+ }catch(e){
+  alert("Clipboard access unavailable. Open using Chrome or HTTPS.");
+ }
+}
+
+function resetAll(){
+
+ document.getElementById("pasteData").value="";
+ document.getElementById("fileInput").value="";
+ document.getElementById("fileName").textContent="No file selected";
+
+ document.getElementById("dashboard").style.display="none";
+
+ sourceRows=[];
+}
+</script>
+
+</body>
+</html>
